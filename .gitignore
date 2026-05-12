@@ -1,0 +1,34 @@
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+.env.*
+
+# Credenciales y tokens
+*.secret
+*.token
+
+# Node modules
+node_modules/
+package-lock.json
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Test results
+reports/newman-results/*.json
+performance/results/*
+
+# Logs
+*.log
+logs/
+
+#configuración de Newman
+portex-qa-challenge/functional/NEWMAN-SETUP.md

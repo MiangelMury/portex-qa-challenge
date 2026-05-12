@@ -1,0 +1,1784 @@
+{
+  "info": {
+    "_postman_id": "66287989-2b66-4afd-b910-fa1a874fd5e6",
+    "name": "Portex Functional Base",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "54520463"
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Get Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.access_token) {",
+                  "  pm.collectionVariables.set('accessToken', json.access_token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "client_credentials",
+                  "type": "text"
+                },
+                {
+                  "key": "client_id",
+                  "value": "{{clientId}}",
+                  "type": "text"
+                },
+                {
+                  "key": "client_secret",
+                  "value": "{{clientSecret}}",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{keycloakUrl}}/auth/realms/{{realm}}/protocol/openid-connect/token",
+              "host": [
+                "{{keycloakUrl}}"
+              ],
+              "path": [
+                "auth",
+                "realms",
+                "{{realm}}",
+                "protocol",
+                "openid-connect",
+                "token"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Catalogs",
+      "item": [
+        {
+          "name": "List Catalogs",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "let rows = [];",
+                  "if (json && Array.isArray(json.data)) rows = json.data;",
+                  "else if (json && Array.isArray(json.content)) rows = json.content;",
+                  "else if (json && Array.isArray(json.results)) rows = json.results;",
+                  "else if (Array.isArray(json)) rows = json;",
+                  "pm.test('catalogs status is 200', function () {",
+                  "  pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "pm.test('catalogs response shape is valid', function () {",
+                  "  pm.expect(rows).to.be.an('array');",
+                  "});",
+                  "pm.test('catalogs response is not empty', function () {",
+                  "  pm.expect(rows.length).to.be.greaterThan(0);",
+                  "});",
+                  "if (rows.length > 0) {",
+                  "  pm.test('catalogs include catalogCode', function () {",
+                  "    pm.expect(rows[0]).to.have.property('catalogCode');",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/catalog/catalogs?page=1&pageSize=10&sortBy=catalogCode:asc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "catalog",
+                "catalogs"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "10"
+                },
+                {
+                  "key": "sortBy",
+                  "value": "catalogCode:asc"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List Catalogs Without Auth",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const responseText = pm.response.text();",
+                  "pm.test('catalogs without auth status is controlled', function () {",
+                  "  pm.expect([401, 403]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('catalogs without auth body is not empty', function () {",
+                  "  pm.expect(responseText).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/catalog/catalogs?page=1&pageSize=10&sortBy=catalogCode:asc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "catalog",
+                "catalogs"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "10"
+                },
+                {
+                  "key": "sortBy",
+                  "value": "catalogCode:asc"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List Catalogs Invalid Type",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const responseText = pm.response.text();",
+                  "pm.test('catalogs invalid type status is controlled', function () {",
+                  "  pm.expect([400, 422]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('catalogs invalid type body is not empty', function () {",
+                  "  pm.expect(responseText).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/catalog/catalogs?page=1&pageSize=10&sortBy=catalogCode:asc&catalogType={{invalidCatalogType}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "catalog",
+                "catalogs"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "10"
+                },
+                {
+                  "key": "sortBy",
+                  "value": "catalogCode:asc"
+                },
+                {
+                  "key": "catalogType",
+                  "value": "{{invalidCatalogType}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Catalog Values",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "let rows = [];",
+                  "if (json && Array.isArray(json.data)) rows = json.data;",
+                  "else if (json && Array.isArray(json.content)) rows = json.content;",
+                  "else if (json && Array.isArray(json.results)) rows = json.results;",
+                  "else if (Array.isArray(json)) rows = json;",
+                  "pm.test('catalog values status is 200', function () {",
+                  "  pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "pm.test('catalog values response shape is valid', function () {",
+                  "  pm.expect(rows).to.be.an('array');",
+                  "});",
+                  "pm.test('catalog values response is not empty', function () {",
+                  "  pm.expect(rows.length).to.be.greaterThan(0);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/catalog/values/CAT_GENERO",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "catalog",
+                "values",
+                "CAT_GENERO"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get SEPOMEX",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const responseText = pm.response.text();",
+                  "pm.test('sepomex status is 200', function () {",
+                  "  pm.expect(pm.response.code).to.eql(200);",
+                  "});",
+                  "pm.test('sepomex body is not empty', function () {",
+                  "  pm.expect(responseText).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/catalog/sepomex/01000",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "catalog",
+                "sepomex",
+                "01000"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get SEPOMEX Invalid Postal Code",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const responseText = pm.response.text();",
+                  "pm.test('sepomex invalid postal code status is controlled', function () {",
+                  "  pm.expect([200, 400, 404, 422]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('sepomex invalid postal code body is not empty', function () {",
+                  "  pm.expect(responseText).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/catalog/sepomex/{{invalidPostalCode}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "catalog",
+                "sepomex",
+                "{{invalidPostalCode}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Portfolio Real",
+      "item": [
+        {
+          "name": "Get Position",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const responseText = pm.response.text();",
+                  "pm.test('portfolio position status is success', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('portfolio position body is not empty', function () {",
+                  "  pm.expect(responseText).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Investment_office_id",
+                "value": "{{officeId}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/wt-portfolio-real/position?date={{operationDate}}&marketType={{marketType}}&investmentAccount={{investmentAccount}}&page=1&pageSize=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "wt-portfolio-real",
+                "position"
+              ],
+              "query": [
+                {
+                  "key": "date",
+                  "value": "{{operationDate}}"
+                },
+                {
+                  "key": "marketType",
+                  "value": "{{marketType}}"
+                },
+                {
+                  "key": "investmentAccount",
+                  "value": "{{investmentAccount}}"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "10"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Position Without Office Header",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const responseText = pm.response.text();",
+                  "pm.test('portfolio position without office header status is controlled', function () {",
+                  "  pm.expect([400, 401, 403, 404]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('portfolio position without office header body is not empty', function () {",
+                  "  pm.expect(responseText).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/wt-portfolio-real/position?date={{operationDate}}&marketType={{marketType}}&investmentAccount={{investmentAccount}}&page=1&pageSize=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "wt-portfolio-real",
+                "position"
+              ],
+              "query": [
+                {
+                  "key": "date",
+                  "value": "{{operationDate}}"
+                },
+                {
+                  "key": "marketType",
+                  "value": "{{marketType}}"
+                },
+                {
+                  "key": "investmentAccount",
+                  "value": "{{investmentAccount}}"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "10"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Position Missing Required Params",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const responseText = pm.response.text();",
+                  "pm.test('portfolio position missing params status is controlled', function () {",
+                  "  pm.expect([400, 422]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('portfolio position missing params body is not empty', function () {",
+                  "  pm.expect(responseText).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Investment_office_id",
+                "value": "{{officeId}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/wt-portfolio-real/position?page=1&pageSize=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "wt-portfolio-real",
+                "position"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "10"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Position Invalid Pagination",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const responseText = pm.response.text();",
+                  "pm.test('portfolio position invalid pagination status is controlled', function () {",
+                  "  pm.expect([400, 422]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('portfolio position invalid pagination body is not empty', function () {",
+                  "  pm.expect(responseText).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Investment_office_id",
+                "value": "{{officeId}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/wt-portfolio-real/position?date={{operationDate}}&marketType={{marketType}}&investmentAccount={{investmentAccount}}&page=abc&pageSize=-1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "wt-portfolio-real",
+                "position"
+              ],
+              "query": [
+                {
+                  "key": "date",
+                  "value": "{{operationDate}}"
+                },
+                {
+                  "key": "marketType",
+                  "value": "{{marketType}}"
+                },
+                {
+                  "key": "investmentAccount",
+                  "value": "{{investmentAccount}}"
+                },
+                {
+                  "key": "page",
+                  "value": "abc"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "-1"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Portfolio Detail",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const responseText = pm.response.text();",
+                  "pm.test('portfolio detail status is success', function () {",
+                  "  pm.expect([200, 201]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('portfolio detail body is not empty', function () {",
+                  "  pm.expect(responseText).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Investment_office_id",
+                "value": "{{officeId}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/wt-portfolio-real/portfolio/detail?date={{operationDate}}&investmentAccount={{investmentAccount}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "wt-portfolio-real",
+                "portfolio",
+                "detail"
+              ],
+              "query": [
+                {
+                  "key": "date",
+                  "value": "{{operationDate}}"
+                },
+                {
+                  "key": "investmentAccount",
+                  "value": "{{investmentAccount}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Portfolio Detail With Invalid Office",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const responseText = pm.response.text();",
+                  "pm.test('portfolio detail invalid office status is controlled', function () {",
+                  "  pm.expect([401, 403, 404]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('portfolio detail invalid office body is not empty', function () {",
+                  "  pm.expect(responseText).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Investment_office_id",
+                "value": "{{invalidOfficeId}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/wt-portfolio-real/portfolio/detail?date={{operationDate}}&investmentAccount={{investmentAccount}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "wt-portfolio-real",
+                "portfolio",
+                "detail"
+              ],
+              "query": [
+                {
+                  "key": "date",
+                  "value": "{{operationDate}}"
+                },
+                {
+                  "key": "investmentAccount",
+                  "value": "{{investmentAccount}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Portfolio Detail Invalid Date",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const responseText = pm.response.text();",
+                  "pm.test('portfolio detail invalid date status is controlled', function () {",
+                  "  pm.expect([400, 422]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('portfolio detail invalid date body is not empty', function () {",
+                  "  pm.expect(responseText).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Investment_office_id",
+                "value": "{{officeId}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/wt-portfolio-real/portfolio/detail?date={{invalidDate}}&investmentAccount={{investmentAccount}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "wt-portfolio-real",
+                "portfolio",
+                "detail"
+              ],
+              "query": [
+                {
+                  "key": "date",
+                  "value": "{{invalidDate}}"
+                },
+                {
+                  "key": "investmentAccount",
+                  "value": "{{investmentAccount}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Dashboard Card",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const responseText = pm.response.text();",
+                  "pm.test('dashboard card status is success', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('dashboard card body is not empty', function () {",
+                  "  pm.expect(responseText).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Investment_office_id",
+                "value": "{{officeId}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/wt-portfolio-real/portfolio/dashboard/card?period=M&cardType=market",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "wt-portfolio-real",
+                "portfolio",
+                "dashboard",
+                "card"
+              ],
+              "query": [
+                {
+                  "key": "period",
+                  "value": "M"
+                },
+                {
+                  "key": "cardType",
+                  "value": "market"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Dashboard Card Missing Params",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const responseText = pm.response.text();",
+                  "pm.test('dashboard card missing params status is controlled', function () {",
+                  "  pm.expect([400, 422]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('dashboard card missing params body is not empty', function () {",
+                  "  pm.expect(responseText).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Investment_office_id",
+                "value": "{{officeId}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/wt-portfolio-real/portfolio/dashboard/card",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "wt-portfolio-real",
+                "portfolio",
+                "dashboard",
+                "card"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Returns",
+      "item": [
+        {
+          "name": "Verify Challenge Returns Path",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const responseText = pm.response.text();",
+                  "pm.test('challenge returns path status is controlled', function () {",
+                  "  pm.expect([200, 404, 405]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('challenge returns path body is not empty', function () {",
+                  "  pm.expect(responseText).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Investment_office_id",
+                "value": "{{officeId}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/wt-returns/returns",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "wt-returns",
+                "returns"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get TWR",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const responseText = pm.response.text();",
+                  "pm.test('returns twr status is success', function () {",
+                  "  pm.expect([200, 201]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('returns twr body is not empty', function () {",
+                  "  pm.expect(responseText).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Investment_office_id",
+                "value": "{{officeId}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/wt-returns/investment/twr?idClient={{clientIdValue}}&investmentAccount={{investmentAccount}}&date={{operationDate}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "wt-returns",
+                "investment",
+                "twr"
+              ],
+              "query": [
+                {
+                  "key": "idClient",
+                  "value": "{{clientIdValue}}"
+                },
+                {
+                  "key": "investmentAccount",
+                  "value": "{{investmentAccount}}"
+                },
+                {
+                  "key": "date",
+                  "value": "{{operationDate}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get TWR Missing Params",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const responseText = pm.response.text();",
+                  "pm.test('returns twr missing params status is controlled', function () {",
+                  "  pm.expect([400, 422]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('returns twr missing params body is not empty', function () {",
+                  "  pm.expect(responseText).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Investment_office_id",
+                "value": "{{officeId}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/wt-returns/investment/twr",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "wt-returns",
+                "investment",
+                "twr"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Fee",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const responseText = pm.response.text();",
+                  "pm.test('returns fee status is success', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('returns fee body is not empty', function () {",
+                  "  pm.expect(responseText).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Investment_office_id",
+                "value": "{{officeId}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/wt-returns/fee?date={{operationDate}}&page=1&pageSize=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "wt-returns",
+                "fee"
+              ],
+              "query": [
+                {
+                  "key": "date",
+                  "value": "{{operationDate}}"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "10"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Clients",
+      "item": [
+        {
+          "name": "Get Clients",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "let rows = [];",
+                  "if (json && Array.isArray(json.data)) rows = json.data;",
+                  "else if (json && Array.isArray(json.content)) rows = json.content;",
+                  "else if (json && Array.isArray(json.results)) rows = json.results;",
+                  "else if (Array.isArray(json)) rows = json;",
+                  "pm.test('clients list status is success', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('clients response shape is valid', function () {",
+                  "  pm.expect(rows).to.be.an('array');",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Investment_office_id",
+                "value": "{{officeId}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/wt-client/management/clients?page=1&pageSize=10&order=name",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "wt-client",
+                "management",
+                "clients"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "10"
+                },
+                {
+                  "key": "order",
+                  "value": "name"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Clients Invalid Order",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const responseText = pm.response.text();",
+                  "pm.test('clients invalid order status is controlled', function () {",
+                  "  pm.expect([400, 422]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('clients invalid order body is not empty', function () {",
+                  "  pm.expect(responseText).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/wt-client/management/clients?page=1&pageSize=10&order={{invalidOrder}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "wt-client",
+                "management",
+                "clients"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "10"
+                },
+                {
+                  "key": "order",
+                  "value": "{{invalidOrder}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Validate RFC",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const responseText = pm.response.text();",
+                  "pm.test('rfc validator status is success', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('rfc validator body is not empty', function () {",
+                  "  pm.expect(responseText).to.be.a('string').and.not.empty;",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Investment_office_id",
+                "value": "{{officeId}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/wt-client/onboarding/validator?rfc={{rfc}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "wt-client",
+                "onboarding",
+                "validator"
+              ],
+              "query": [
+                {
+                  "key": "rfc",
+                  "value": "{{rfc}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Validate RFC Missing Param",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const responseText = pm.response.text();",
+                  "pm.test('rfc validator missing param status is controlled', function () {",
+                  "  pm.expect([400, 422]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('rfc validator missing param body is not empty', function () {",
+                  "  pm.expect(responseText).to.be.a('string').and.not.empty;",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/wt-client/onboarding/validator?Investment_office_id={{officeId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "wt-client",
+                "onboarding",
+                "validator"
+              ],
+              "query": [
+                {
+                  "key": "Investment_office_id",
+                  "value": "{{officeId}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "Get Users",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "let rows = [];",
+                  "if (json && Array.isArray(json.data)) rows = json.data;",
+                  "else if (json && Array.isArray(json.content)) rows = json.content;",
+                  "else if (json && Array.isArray(json.results)) rows = json.results;",
+                  "else if (Array.isArray(json)) rows = json;",
+                  "pm.test('users status is success', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('users response shape is valid', function () {",
+                  "  pm.expect(rows).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/wt-user/management/users?page=1&pageSize=10&order=names",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "wt-user",
+                "management",
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "10"
+                },
+                {
+                  "key": "order",
+                  "value": "names"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Users With Invalid Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const responseText = pm.response.text();",
+                  "pm.test('users invalid token status is controlled', function () {",
+                  "  pm.expect([401, 403]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('users invalid token body is not empty', function () {",
+                  "  pm.expect(responseText).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{invalidToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/wt-user/management/users?page=1&pageSize=10&order=names",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "wt-user",
+                "management",
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "10"
+                },
+                {
+                  "key": "order",
+                  "value": "names"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Roles",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "let rows = [];",
+                  "if (json && Array.isArray(json.data)) rows = json.data;",
+                  "else if (json && Array.isArray(json.content)) rows = json.content;",
+                  "else if (json && Array.isArray(json.results)) rows = json.results;",
+                  "else if (Array.isArray(json)) rows = json;",
+                  "pm.test('roles status is success', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('roles response shape is valid', function () {",
+                  "  pm.expect(rows).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/wt-user/management/roles?page=1&pageSize=10&order=name",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "wt-user",
+                "management",
+                "roles"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "10"
+                },
+                {
+                  "key": "order",
+                  "value": "name"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Permissions",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const responseText = pm.response.text();",
+                  "pm.test('permissions status is success', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('permissions body is not empty', function () {",
+                  "  pm.expect(responseText).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/wt-user/management/permissions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "wt-user",
+                "management",
+                "permissions"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Compliance",
+      "item": [
+        {
+          "name": "Generate Compliance Report",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const responseText = pm.response.text();",
+                  "pm.test('compliance report status is success', function () {",
+                  "  pm.expect([200]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('compliance report body is not empty', function () {",
+                  "  pm.expect(responseText).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/wt-compliance-engine/api/v1/compliance/reports?status=UNSOLVED&startDate=2024-11-01&endDate=2024-11-30",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "wt-compliance-engine",
+                "api",
+                "v1",
+                "compliance",
+                "reports"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "UNSOLVED"
+                },
+                {
+                  "key": "startDate",
+                  "value": "2024-11-01"
+                },
+                {
+                  "key": "endDate",
+                  "value": "2024-11-30"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Generate Compliance Report Invalid Status",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const responseText = pm.response.text();",
+                  "pm.test('compliance report invalid status is controlled', function () {",
+                  "  pm.expect([400, 422]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('compliance report invalid status body is not empty', function () {",
+                  "  pm.expect(responseText).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/wt-compliance-engine/api/v1/compliance/reports?status={{invalidStatus}}&startDate=2024-11-01&endDate=2024-11-30",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "wt-compliance-engine",
+                "api",
+                "v1",
+                "compliance",
+                "reports"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "{{invalidStatus}}"
+                },
+                {
+                  "key": "startDate",
+                  "value": "2024-11-01"
+                },
+                {
+                  "key": "endDate",
+                  "value": "2024-11-30"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Risk Analysis by Folio",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const responseText = pm.response.text();",
+                  "pm.test('risk analysis by folio status is controlled', function () {",
+                  "  pm.expect([200, 404]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('risk analysis by folio body is not empty', function () {",
+                  "  pm.expect(responseText).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/wt-compliance-engine/api/v1/risk/analysis/{{folio}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "wt-compliance-engine",
+                "api",
+                "v1",
+                "risk",
+                "analysis",
+                "{{folio}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Risk Analysis Invalid Folio",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const responseText = pm.response.text();",
+                  "pm.test('risk analysis invalid folio status is controlled', function () {",
+                  "  pm.expect([404]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('risk analysis invalid folio body is not empty', function () {",
+                  "  pm.expect(responseText).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/wt-compliance-engine/api/v1/risk/analysis/{{invalidFolio}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "wt-compliance-engine",
+                "api",
+                "v1",
+                "risk",
+                "analysis",
+                "{{invalidFolio}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://portex-api-qa.infosel.com"
+    },
+    {
+      "key": "keycloakUrl",
+      "value": "https://accounts-qa.infosel.com"
+    },
+    {
+      "key": "realm",
+      "value": "wealth-tech"
+    },
+    {
+      "key": "clientId",
+      "value": ""
+    },
+    {
+      "key": "clientSecret",
+      "value": ""
+    },
+    {
+      "key": "accessToken",
+      "value": ""
+    },
+    {
+      "key": "officeId",
+      "value": ""
+    },
+    {
+      "key": "clientIdValue",
+      "value": ""
+    },
+    {
+      "key": "investmentAccount",
+      "value": ""
+    },
+    {
+      "key": "operationDate",
+      "value": "2025-01-31"
+    },
+    {
+      "key": "marketType",
+      "value": "RV"
+    },
+    {
+      "key": "folio",
+      "value": "EXEC-20240115-001"
+    },
+    {
+      "key": "rfc",
+      "value": "XAXX010101000"
+    },
+    {
+      "key": "invalidToken",
+      "value": "invalid-token-for-negative-tests"
+    },
+    {
+      "key": "invalidOfficeId",
+      "value": "INVALID_OFFICE"
+    },
+    {
+      "key": "invalidCatalogType",
+      "value": "INVALID_TYPE"
+    },
+    {
+      "key": "invalidPostalCode",
+      "value": "ABCDE"
+    },
+    {
+      "key": "invalidDate",
+      "value": "2025-99-99"
+    },
+    {
+      "key": "invalidOrder",
+      "value": "invalidOrder"
+    },
+    {
+      "key": "invalidStatus",
+      "value": "INVALID_STATUS"
+    },
+    {
+      "key": "invalidFolio",
+      "value": "NON-EXISTENT-FOLIO"
+    }
+  ]
+}

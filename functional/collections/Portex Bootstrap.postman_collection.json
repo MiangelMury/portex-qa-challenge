@@ -1,0 +1,512 @@
+{
+  "info": {
+    "_postman_id": "ea43b79b-22e0-4fef-baa3-f5fd4ad52ec5",
+    "name": "Portex Bootstrap",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "54520463"
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Get Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.test('token request status is 200', function () { pm.response.to.have.status(200); });",
+                  "if (json.access_token) {",
+                  "  pm.environment.set('accessToken', json.access_token);",
+                  "}"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "client_credentials",
+                  "type": "text"
+                },
+                {
+                  "key": "client_id",
+                  "value": "{{clientId}}",
+                  "type": "text"
+                },
+                {
+                  "key": "client_secret",
+                  "value": "{{clientSecret}}",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{keycloakUrl}}/auth/realms/{{realm}}/protocol/openid-connect/token",
+              "host": [
+                "{{keycloakUrl}}"
+              ],
+              "path": [
+                "auth",
+                "realms",
+                "{{realm}}",
+                "protocol",
+                "openid-connect",
+                "token"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Bootstrap - Offices",
+      "item": [
+        {
+          "name": "Get Office IDs",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.test('office ids status is 200', function () { pm.response.to.have.status(200); });",
+                  "if (Array.isArray(json.data) && json.data.length > 0) {",
+                  "  pm.environment.set('officeId', String(json.data[0]));",
+                  "}"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/wt-user/management/offices/ids",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "wt-user",
+                "management",
+                "offices",
+                "ids"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Offices",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/wt-user/management/offices",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "wt-user",
+                "management",
+                "offices"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Office By Id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/wt-user/management/offices/id?investmentOfficeId={{officeId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "wt-user",
+                "management",
+                "offices",
+                "id"
+              ],
+              "query": [
+                {
+                  "key": "investmentOfficeId",
+                  "value": "{{officeId}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Bootstrap - Clients",
+      "item": [
+        {
+          "name": "Get Clients",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.test('clients status is 200', function () { pm.response.to.have.status(200); });",
+                  "if (Array.isArray(json.data) && json.data.length > 0) {",
+                  "  const client = json.data[0];",
+                  "  if (typeof client.clientId !== 'undefined' && client.clientId !== null) pm.environment.set('clientIdValue', String(client.clientId));",
+                  "  if (client.rfc) pm.environment.set('rfc', String(client.rfc));",
+                  "}"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Investment_office_id",
+                "value": "{{officeId}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/wt-client/management/clients?page={{page}}&pageSize={{pageSize}}&order=clientId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "wt-client",
+                "management",
+                "clients"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "{{page}}"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "{{pageSize}}"
+                },
+                {
+                  "key": "order",
+                  "value": "clientId"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Client By Id",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Investment_office_id",
+                "value": "{{officeId}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/wt-client/management/clients/client/{{clientIdValue}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "wt-client",
+                "management",
+                "clients",
+                "client",
+                "{{clientIdValue}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Clients With Accounts",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.test('clients with accounts status is 200', function () { pm.response.to.have.status(200); });",
+                  "const targetClientId = pm.environment.get('clientIdValue');",
+                  "const rows = Array.isArray(json) ? json : Array.isArray(json.data) ? json.data : [];",
+                  "let selected = null;",
+                  "if (targetClientId) {",
+                  "  selected = rows.find((row) => String(row.idKyc) === String(targetClientId) || String(row.clientId) === String(targetClientId));",
+                  "}",
+                  "if (!selected && rows.length > 0) selected = rows[0];",
+                  "if (selected && selected.investmentAccount) {",
+                  "  pm.environment.set('investmentAccount', String(selected.investmentAccount));",
+                  "}",
+                  "if (selected && !targetClientId && typeof selected.idKyc !== 'undefined' && selected.idKyc !== null) {",
+                  "  pm.environment.set('clientIdValue', String(selected.idKyc));",
+                  "}"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Investment_office_id",
+                "value": "{{officeId}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/wt-client/management/clients/withAccounts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "wt-client",
+                "management",
+                "clients",
+                "withAccounts"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Validate RFC",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Investment_office_id",
+                "value": "{{officeId}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/wt-client/onboarding/validator?rfc={{rfc}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "wt-client",
+                "onboarding",
+                "validator"
+              ],
+              "query": [
+                {
+                  "key": "rfc",
+                  "value": "{{rfc}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Bootstrap - Compliance",
+      "item": [
+        {
+          "name": "List Risk Analysis Executions",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.test('risk analysis list status is 200', function () { pm.response.to.have.status(200); });",
+                  "const rows = Array.isArray(json.data) ? json.data : Array.isArray(json.content) ? json.content : Array.isArray(json.results) ? json.results : [];",
+                  "if (rows.length > 0) {",
+                  "  const rowWithFolio = rows.find((row) => row && row.folio);",
+                  "  if (rowWithFolio && rowWithFolio.folio) pm.environment.set('folio', String(rowWithFolio.folio));",
+                  "}",
+                  "if (!pm.environment.get('folio')) {",
+                  "  console.log('No folio found automatically. Inspect response body.');",
+                  "}"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/wt-compliance-engine/api/v1/risk/analysis?officeId={{officeId}}&page={{page}}&pageSize={{pageSize}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "wt-compliance-engine",
+                "api",
+                "v1",
+                "risk",
+                "analysis"
+              ],
+              "query": [
+                {
+                  "key": "officeId",
+                  "value": "{{officeId}}"
+                },
+                {
+                  "key": "page",
+                  "value": "{{page}}"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "{{pageSize}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Risk Analysis By FOLIO",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/wt-compliance-engine/api/v1/risk/analysis/{{folio}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "wt-compliance-engine",
+                "api",
+                "v1",
+                "risk",
+                "analysis",
+                "{{folio}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://portex-api-qa.infosel.com"
+    },
+    {
+      "key": "keycloakUrl",
+      "value": "https://accounts-qa.infosel.com"
+    },
+    {
+      "key": "realm",
+      "value": "wealth-tech"
+    },
+    {
+      "key": "clientId",
+      "value": ""
+    },
+    {
+      "key": "clientSecret",
+      "value": ""
+    },
+    {
+      "key": "accessToken",
+      "value": ""
+    },
+    {
+      "key": "officeId",
+      "value": ""
+    },
+    {
+      "key": "clientIdValue",
+      "value": ""
+    },
+    {
+      "key": "rfc",
+      "value": ""
+    },
+    {
+      "key": "investmentAccount",
+      "value": ""
+    },
+    {
+      "key": "folio",
+      "value": ""
+    },
+    {
+      "key": "page",
+      "value": "1"
+    },
+    {
+      "key": "pageSize",
+      "value": "10"
+    },
+    {
+      "key": "clientKeyword",
+      "value": ""
+    }
+  ]
+}

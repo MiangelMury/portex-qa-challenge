@@ -1,0 +1,447 @@
+{
+  "info": {
+    "_postman_id": "d49493af-430f-4ec9-bff8-e983f8b3833e",
+    "name": "Portex Portfolio Consistency",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "54520463"
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Get Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.test('token request status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('token response includes access_token', function () { pm.expect(json).to.have.property('access_token'); });",
+                  "if (json.access_token) {",
+                  "  pm.environment.set('accessToken', json.access_token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "client_credentials",
+                  "type": "text"
+                },
+                {
+                  "key": "client_id",
+                  "value": "{{clientId}}",
+                  "type": "text"
+                },
+                {
+                  "key": "client_secret",
+                  "value": "{{clientSecret}}",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{keycloakUrl}}/auth/realms/{{realm}}/protocol/openid-connect/token",
+              "host": [
+                "{{keycloakUrl}}"
+              ],
+              "path": [
+                "auth",
+                "realms",
+                "{{realm}}",
+                "protocol",
+                "openid-connect",
+                "token"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Catalogs",
+      "item": [
+        {
+          "name": "Get Catalogs",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.test('catalogs request status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('catalogs response contains data or items', function () { pm.expect(json).to.be.an('object'); });",
+                  "pm.environment.set('catalogsSnapshot', JSON.stringify(json));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/catalog/catalogs?page=1&pageSize=50&sortBy=catalogCode:asc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "catalog",
+                "catalogs"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "50"
+                },
+                {
+                  "key": "sortBy",
+                  "value": "catalogCode:asc"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Portfolio Real",
+      "item": [
+        {
+          "name": "Get Portfolio Positions",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.test('position request status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('position data is present', function () { pm.expect(json).to.be.an('object'); });",
+                  "const rows = Array.isArray(json.data) ? json.data : [];",
+                  "const instruments = rows.map(item => item.instrumentCode || item.symbol || item.ticker || item.instrumentId || item.secId || item.isin || item.name).filter(Boolean);",
+                  "const uniqueInstruments = [...new Set(instruments)];",
+                  "pm.environment.set('positionData', JSON.stringify(rows));",
+                  "pm.environment.set('positionInstruments', JSON.stringify(uniqueInstruments));",
+                  "const cutoffDate = json.date || json.asOfDate || json.cutoffDate || json.as_of_date || json.fecha_corte || '';",
+                  "pm.environment.set('positionCutoffDate', cutoffDate);",
+                  "if (!cutoffDate) { pm.environment.set('positionCutoffDate', 'unknown'); }"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Investment_office_id",
+                "value": "{{officeId}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/wt-portfolio-real/position?investmentAccount={{investmentAccount}}&date={{positionDate}}&marketType={{marketType}}&page=1&pageSize=100",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "wt-portfolio-real",
+                "position"
+              ],
+              "query": [
+                {
+                  "key": "investmentAccount",
+                  "value": "{{investmentAccount}}"
+                },
+                {
+                  "key": "date",
+                  "value": "{{positionDate}}"
+                },
+                {
+                  "key": "marketType",
+                  "value": "{{marketType}}"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "100"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Portfolio Dashboard Card",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.test('dashboard request status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('dashboard response is object', function () { pm.expect(json).to.be.an('object'); });",
+                  "const rows = Array.isArray(json.data) ? json.data : (json.data ? [json.data] : []);",
+                  "const instruments = rows.flatMap(item => {",
+                  "  if (!item) return [];",
+                  "  return [].concat(item.instrumentCode || item.symbol || item.ticker || item.instrumentId || item.secId || item.isin || item.name || []);",
+                  "}).filter(Boolean);",
+                  "const uniqueInstruments = [...new Set(instruments)];",
+                  "pm.environment.set('dashboardData', JSON.stringify(rows));",
+                  "pm.environment.set('dashboardInstruments', JSON.stringify(uniqueInstruments));",
+                  "const cutoffDate = json.date || json.asOfDate || json.cutoffDate || json.as_of_date || json.fecha_corte || '';",
+                  "pm.environment.set('dashboardCutoffDate', cutoffDate);",
+                  "if (!cutoffDate) { pm.environment.set('dashboardCutoffDate', 'unknown'); }"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Investment_office_id",
+                "value": "{{officeId}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/wt-portfolio-real/portfolio/dashboard/card?investmentAccount={{investmentAccount}}&date={{positionDate}}&period={{period}}&cardType={{cardType}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "wt-portfolio-real",
+                "portfolio",
+                "dashboard",
+                "card"
+              ],
+              "query": [
+                {
+                  "key": "investmentAccount",
+                  "value": "{{investmentAccount}}"
+                },
+                {
+                  "key": "date",
+                  "value": "{{positionDate}}"
+                },
+                {
+                  "key": "period",
+                  "value": "{{period}}"
+                },
+                {
+                  "key": "cardType",
+                  "value": "{{cardType}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Returns",
+      "item": [
+        {
+          "name": "Get Portfolio Returns",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.test('returns request status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('returns response is object', function () { pm.expect(json).to.be.an('object'); });"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Investment_office_id",
+                "value": "{{officeId}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/wt-returns/returns/first",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "wt-returns",
+                "returns",
+                "first"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Consistency Validation",
+      "item": [
+        {
+          "name": "Validate Position / Dashboard / Returns",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const positionInstruments = JSON.parse(pm.environment.get('positionInstruments') || '[]');",
+                  "const dashboardInstruments = JSON.parse(pm.environment.get('dashboardInstruments') || '[]');",
+                  "const returnsInstruments = JSON.parse(pm.environment.get('returnsInstruments') || '[]');",
+                  "const positionDate = pm.environment.get('positionCutoffDate');",
+                  "const dashboardDate = pm.environment.get('dashboardCutoffDate');",
+                  "const returnsDate = pm.environment.get('returnsCutoffDate');",
+                  "const uniqueSorted = (arr) => [...new Set(arr)].sort();",
+                  "const diff = (a, b) => a.filter(x => !b.includes(x));",
+                  "const positionOnly = diff(uniqueSorted(positionInstruments), uniqueSorted(dashboardInstruments.concat(returnsInstruments)));",
+                  "const dashboardOnly = diff(uniqueSorted(dashboardInstruments), uniqueSorted(positionInstruments.concat(returnsInstruments)));",
+                  "const returnsOnly = diff(uniqueSorted(returnsInstruments), uniqueSorted(positionInstruments.concat(dashboardInstruments)));",
+                  "const notes = [];",
+                  "if (positionOnly.length) notes.push('Instrumentos solo en Position: ' + positionOnly.join(', '));",
+                  "if (dashboardOnly.length) notes.push('Instrumentos solo en Dashboard: ' + dashboardOnly.join(', '));",
+                  "if (returnsOnly.length) notes.push('Instrumentos solo en Returns: ' + returnsOnly.join(', '));",
+                  "if (positionDate && dashboardDate && returnsDate && (positionDate !== dashboardDate || positionDate !== returnsDate)) {",
+                  "  notes.push(`Fecha de corte distinta: position=${positionDate}, dashboard=${dashboardDate}, returns=${returnsDate}`);",
+                  "}",
+                  "const summary = notes.length ? notes.join(' | ') : 'Todas las listas de instrumentos coinciden y la fecha de corte es consistente.';",
+                  "pm.environment.set('consistencyNotes', summary);",
+                  "pm.test('instrumentos coinciden entre Position, Dashboard y Returns', function () { pm.expect(positionOnly.length + dashboardOnly.length + returnsOnly.length).to.equal(0); });",
+                  "if (positionDate && dashboardDate && returnsDate) {",
+                  "  pm.test('fecha de corte consistente entre servicios', function () { pm.expect(positionDate).to.equal(dashboardDate); pm.expect(positionDate).to.equal(returnsDate); });",
+                  "} else {",
+                  "  pm.test('fecha de corte disponible para los 3 servicios', function () { pm.expect(positionDate, 'positionCutoffDate').to.be.ok; pm.expect(dashboardDate, 'dashboardCutoffDate').to.be.ok; pm.expect(returnsDate, 'returnsCutoffDate').to.be.ok; });",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/catalog/catalogs?page=1&pageSize=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "catalog",
+                "catalogs"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
