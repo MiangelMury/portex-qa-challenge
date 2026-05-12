@@ -25,8 +25,8 @@ export const options = {
   
   // Thresholds para validar SLOs
   thresholds: {
-    // Latencia p95 debe estar < 800ms
-    'http_req_duration': ['p(95) < 800'],
+    // Latencia p50 debe estar < 300ms
+    'http_req_duration': ['p(50) < 300', 'p(95) < 800', 'p(99) < 1500'],
     // Error rate < 5%
     'http_req_failed': ['rate < 0.05'],
   },
@@ -88,14 +88,9 @@ export default function (setupData) {
   const response = http.get(url, { headers });
 
   // Validar respuesta
-  const success = check(response, {
-    'status is 200 or 201': (r) => r.status === 200 || r.status === 201,
-    'response time < 800ms': (r) => r.timings.duration < 800,
+  check(response, {
+    'status is 201': (r) => r.status === 201,
   });
-
-  if (!success) {
-    console.log(`⚠ Request falló: status=${response.status}, duration=${response.timings.duration.toFixed(2)}ms`);
-  }
 
   // Think time
   sleep(0.5);

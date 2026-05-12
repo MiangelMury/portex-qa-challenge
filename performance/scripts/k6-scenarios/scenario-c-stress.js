@@ -13,9 +13,7 @@
  * k6 run scenario-c-stress.js \
  *   --env CLIENT_ID=xxx \
  *   --env CLIENT_SECRET=xxx \
- *   --env INVESTMENT_ACCOUNT=xxx \
  *   --env OFFICE_ID=xxx \
- *   --env DATE=xxx \
  *   --env PERIOD=xxx \
  *   --env CARD_TYPE=xxx
  */
@@ -104,8 +102,8 @@ export function setup() {
     throw new Error('CLIENT_ID y CLIENT_SECRET son requeridos. Use: --env CLIENT_ID=xxx --env CLIENT_SECRET=xxx');
   }
 
-  if (!INVESTMENT_ACCOUNT || !OFFICE_ID) {
-    throw new Error('INVESTMENT_ACCOUNT y OFFICE_ID son requeridos. Use: --env INVESTMENT_ACCOUNT=xxx --env OFFICE_ID=xxx');
+  if (!OFFICE_ID) {
+    throw new Error('OFFICE_ID es requerido. Use: --env OFFICE_ID=xxx');
   }
 
   // Obtiene token una sola vez para compartir entre todas las VUs
@@ -129,13 +127,10 @@ export default function (setupData) {
   const endpointKey = 'portfolioDashboardCard';
   const slo = slos[endpointKey];
   const baseUrl = getEndpointUrl('portfolioDashboardCard');
-  const queryParams = new URLSearchParams({
-    investmentAccount: INVESTMENT_ACCOUNT,
-    date: DATE,
-    period: PERIOD,
-    cardType: CARD_TYPE,
-  });
-  const url = `${baseUrl}?${queryParams.toString()}`;
+  // Manual query string construction for k6 compatibility
+  // Based on curl: only period and cardType are required
+  const queryParams = `period=${encodeURIComponent(PERIOD)}&cardType=${encodeURIComponent(CARD_TYPE)}`;
+  const url = `${baseUrl}?${queryParams}`;
   const stressCfg = config.test.scenarioC;
 
   // Construye headers con el token compartido
@@ -236,7 +231,7 @@ export function teardown(setupData) {
   console.log('ESCENARIO C - ESTRÉS HASTA PUNTO DE QUIEBRE');
   console.log(`${'='.repeat(60)}`);
   console.log(`Duración total: ${duration.toFixed(2)}s`);
-  console.log(`Endpoint: /v1/wt-portfolio-real/portfolio/dashboard/card?investmentAccount=${INVESTMENT_ACCOUNT}&date=${DATE}&period=${PERIOD}&cardType=${CARD_TYPE}`);
+  console.log(`Endpoint: /v1/wt-portfolio-real/portfolio/dashboard/card?period=${PERIOD}&cardType=${CARD_TYPE}`);
   console.log(`SLO esperado (p95): < ${slos.portfolioDashboardCard.p95}ms`);
   console.log(`\nLatencia Baseline (10 VUs): ${baselineLatency.toFixed(2)}ms`);
   

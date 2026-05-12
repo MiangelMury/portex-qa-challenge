@@ -34,7 +34,11 @@ export const options = {
 
   // Thresholds para validar SLOs
   thresholds: {
-    'http_req_duration{scenario:spike}': ['p(95) < 1000'],
+    'http_req_duration{scenario:spike}': [
+      'p(50) < 400',
+      'p(95) < 1000',
+      'p(99) < 2000'
+    ],
     'http_req_failed{scenario:spike}': ['rate < 0.05'],
     // Errores 5xx deben ser mínimos (tasa de error < 1%)
     'http_req_failed{status:5xx}': ['rate < 0.01'],
@@ -96,6 +100,9 @@ export default function (setupData) {
   const slo = slos[endpointKey];
   const url = getEndpointUrl('position');
 
+  // Construye query parameters
+  const fullUrl = `${url}?date=2025-01-31&marketType=RF&investmentAccount=135587&page=1&pageSize=10`;
+
   // Construye headers con el token compartido
   const headers = {
     'Authorization': `Bearer ${setupData.authToken}`,
@@ -105,7 +112,7 @@ export default function (setupData) {
   };
 
   // Ejecuta request
-  const response = http.get(url, {
+  const response = http.get(fullUrl, {
     headers,
     tags: { scenario: 'spike', phase: __VU > 10 ? 'peak' : 'ramp' }
   });
@@ -124,13 +131,6 @@ export default function (setupData) {
   if (__VU > 10) {
     peakLatency += latency;
     peakLatencyCount++;
-  }
-
-  // Log de incumplimientos
-  if (latency > slo.p95) {
-    console.log(
-      `⚠ SLO p95 incumplido en ${endpointKey}: ${latency.toFixed(2)}ms > ${slo.p95}ms (VUs: ${__VU})`
-    );
   }
 
   sleep(0.5);
@@ -156,7 +156,7 @@ export function teardown(setupData) {
   console.log(`Fase 2 - Sostenido: 80 usuarios (1m)`);
   console.log(`Fase 3 - Ramp down: 80 -> 0 usuarios (10s)`);
   console.log(`\nEndpoint: /v1/wt-portfolio-real/position`);
-  console.log(`SLO esperado (p95): < ${slos.position.p95}ms`);
+  console.log(`SLO esperado: p50 < ${slos.position.p50}ms, p95 < ${slos.position.p95}ms, p99 < ${slos.position.p99}ms`);
   console.log(`\nLatencia Baseline (10 VUs): ${baselineLatency.toFixed(2)}ms`);
   console.log(`Latencia Pico (80 VUs): ${avgPeakLatency.toFixed(2)}ms`);
   console.log(`Degradación: ${degradation.toFixed(2)}%`);

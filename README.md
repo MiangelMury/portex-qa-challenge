@@ -238,6 +238,15 @@ Ver plan detallado: [test-plan/test-plan.md](test-plan/test-plan.md)
 - **[reports/performance-findings.md](reports/performance-findings.md)** - Análisis detallado de rendimiento y cumplimiento de SLOs
 - **[reports/newman-results/](reports/newman-results/)** - Resultados HTML y JSON de pruebas funcionales
 
+### Hallazgos Encontrados
+
+Durante la ejecución de las pruebas se identificaron los siguientes hallazgos:
+
+- **Gestión de Tokens**: Cuando se genera un token nuevo, el token anterior sigue funcionando (no se invalida automáticamente)
+- **Documentación de Expiración**: El campo `"expires_in"` en la respuesta de autenticación no indica la unidad de medida (segundos, minutos, etc.)
+- **Manejo de Autenticación**: Algunos servicios al no especificar el tipo de Auth se quedan colgados en la petición sin enviar ningún tipo de error o status code
+- **Validación de Parámetros**: Algunos servicios cuando no tienen un parámetro válido o datos se quedan colgados en la petición sin enviar ningún tipo de error o status code
+
 ### Estado Actual
 
 - **Pruebas Funcionales**: Implementadas y listas para ejecutar
